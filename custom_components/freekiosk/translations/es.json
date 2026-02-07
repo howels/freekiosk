@@ -1,0 +1,35 @@
+{
+  "entity": {
+    "sensor": {
+      "battery": { "name": "Batería" },
+      "brightness": { "name": "Brillo" },
+      "light": { "name": "Nivel de Luz" },
+      "wifi": { "name": "Señal WiFi" },
+      "storage_available": { "name": "Almacenamiento Disponible" },
+      "storage_total": { "name": "Almacenamiento Total" },
+      "memory_available": { "name": "RAM Disponible" },
+      "memory_total": { "name": "RAM Total" }
+    },
+    "binary_sensor": {
+      "screen": { "name": "Estado de Pantalla" },
+      "charging": { "name": "Cargando" },
+      "screensaver": { "name": "Salvapantallas" }
+    },
+    "switch": {
+      "screen": { "name": "Encender Pantalla" },
+      "screensaver": { "name": "Modo Salvapantallas" }
+    },
+    "number": {
+      "brightness_level": { "name": "Nivel de Brillo" }
+    },
+    "camera": {
+      "back_camera": { "name": "Cámara Trasera" },
+      "front_camera": { "name": "Cámara Frontal" },
+      "screen_capture": { "name": "Captura de Pantalla" }
+    },
+    "button": {
+      "reboot": { "name": "Reiniciar Tablet" },
+      "reload": { "name": "Recargar Navegador" }
+    }
+  }
+}

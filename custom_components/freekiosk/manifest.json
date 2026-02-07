@@ -1,0 +1,9 @@
+{
+  "domain": "freekiosk",
+  "name": "FreeKiosk",
+  "documentation": "https://github.com/RushB-fr/freekiosk",
+  "config_flow": true,
+  "iot_class": "local_polling",
+  "version": "1.0.0",
+  "requirements": ["requests", "httpx"]
+}

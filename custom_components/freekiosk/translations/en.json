@@ -1,0 +1,35 @@
+{
+  "entity": {
+    "sensor": {
+      "battery": { "name": "Battery" },
+      "brightness": { "name": "Brightness" },
+      "light": { "name": "Light Level" },
+      "wifi": { "name": "WiFi Signal" },
+      "storage_available": { "name": "Available Storage" },
+      "storage_total": { "name": "Total Storage" },
+      "memory_available": { "name": "Available RAM" },
+      "memory_total": { "name": "Total RAM" }
+    },
+    "binary_sensor": {
+      "screen": { "name": "Screen State" },
+      "charging": { "name": "Charging" },
+      "screensaver": { "name": "Screensaver" }
+    },
+    "switch": {
+      "screen": { "name": "Screen Power" },
+      "screensaver": { "name": "Screensaver Mode" }
+    },
+    "number": {
+      "brightness_level": { "name": "Brightness Level" }
+    },
+    "camera": {
+      "back_camera": { "name": "Back Camera" },
+      "front_camera": { "name": "Front Camera" },
+      "screen_capture": { "name": "Screen Capture" }
+    },
+    "button": {
+      "reboot": { "name": "Reboot Tablet" },
+      "reload": { "name": "Reload Browser" }
+    }
+  }
+}

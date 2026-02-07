@@ -1,0 +1,7 @@
+{
+  "name": "FreeKiosk",
+  "content_builder": "freekiosk",
+  "render_readme": true,
+  "country": ["ES"],
+  "homeassistant": "2026.2.0"
+}
