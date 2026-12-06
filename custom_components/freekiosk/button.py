@@ -1,34 +1,74 @@
-import requests
+"""Buttons for a FreeKiosk tablet."""
+
+from __future__ import annotations
+
 from homeassistant.components.button import ButtonEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import slugify
 
-DOMAIN = "freekiosk"
+from .const import DOMAIN
+from .coordinator import FreeKioskCoordinator, device_info
 
-async def async_setup_entry(hass, entry, async_add_entities):
-    config = entry.data
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add reboot and reload buttons."""
+    coordinator: FreeKioskCoordinator = hass.data[DOMAIN][entry.entry_id]
     device_name = entry.title
-    base = f"http://{config['host']}:{config['port']}/api"
-    pw = config.get("password")
-    
-    async_add_entities([
-        FreeKioskBtn(device_name, "Reboot", "reboot", base, pw, entry.entry_id, "mdi:restart", "reboot"),
-        FreeKioskBtn(device_name, "Reload", "reload", base, pw, entry.entry_id, "mdi:refresh", "reload")
-    ])
+    entry_id = entry.entry_id
+    async_add_entities(
+        [
+            FreeKioskButton(
+                coordinator,
+                device_name,
+                entry_id,
+                "Reboot",
+                "reboot",
+                "mdi:restart",
+                "reboot",
+            ),
+            FreeKioskButton(
+                coordinator,
+                device_name,
+                entry_id,
+                "Reload",
+                "reload",
+                "mdi:refresh",
+                "reload",
+            ),
+        ]
+    )
 
-class FreeKioskBtn(ButtonEntity):
-    def __init__(self, device_name, label, endpoint, base_url, password, entry_id, icon, translation_key):
-        self._url = f"{base_url}/{endpoint}"
-        self._pw = password
-        self._attr_has_entity_name = True
+
+class FreeKioskButton(ButtonEntity):
+    """A command that does not poll."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: FreeKioskCoordinator,
+        device_name: str,
+        entry_id: str,
+        label: str,
+        endpoint: str,
+        icon: str,
+        translation_key: str,
+    ) -> None:
+        """Set the same unique id the previous integration used."""
+        self._coordinator = coordinator
+        self._endpoint = endpoint
         self._attr_translation_key = translation_key
         self._attr_icon = icon
-        self.entity_id = f"button.{slugify(device_name)}_{slugify(label)}"
         self._attr_unique_id = f"{entry_id}_btn_{endpoint}"
-        self._attr_device_info = {"identifiers": {(DOMAIN, entry_id)}, "name": device_name}
+        self.entity_id = f"button.{slugify(device_name)}_{slugify(label)}"
+        self._attr_device_info = device_info(device_name, entry_id)
 
-    def press(self):
-        headers = {"X-Api-Key": self._pw} if self._pw else {}
-        try:
-            requests.post(self._url, headers=headers, timeout=5)
-        except Exception:
-            pass
+    async def async_press(self) -> None:
+        """POST the command."""
+        await self._coordinator.async_send_command(self._endpoint)

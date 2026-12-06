@@ -1,32 +1,61 @@
-import requests
+"""Brightness control for a FreeKiosk tablet."""
+
+from __future__ import annotations
+
 from homeassistant.components.number import NumberEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
-DOMAIN = "freekiosk"
+from .const import DOMAIN
+from .coordinator import FreeKioskCoordinator, device_info
 
-async def async_setup_entry(hass, entry, async_add_entities):
-    config = entry.data
-    device_name = entry.title
-    url = f"http://{config['host']}:{config['port']}/api/brightness"
-    pw = config.get("password")
-    
-    async_add_entities([FreeKioskBrightness(device_name, url, pw, entry.entry_id)])
 
-class FreeKioskBrightness(NumberEntity):
-    def __init__(self, device_name, url, password, entry_id):
-        self._url = url
-        self._pw = password
-        self._attr_has_entity_name = True
-        self._attr_translation_key = "brightness_level"
-        self.entity_id = f"number.{slugify(device_name)}_brightness"
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add the brightness number."""
+    coordinator: FreeKioskCoordinator = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities(
+        [FreeKioskBrightness(coordinator, entry.title, entry.entry_id)]
+    )
+
+
+class FreeKioskBrightness(CoordinatorEntity[FreeKioskCoordinator], NumberEntity):
+    """Set the tablet brightness from the shared status payload."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "brightness_level"
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+
+    def __init__(
+        self,
+        coordinator: FreeKioskCoordinator,
+        device_name: str,
+        entry_id: str,
+    ) -> None:
+        """Set the same unique id the previous integration used."""
+        super().__init__(coordinator)
         self._attr_unique_id = f"{entry_id}_br_num"
-        self._attr_native_min_value = 0
-        self._attr_native_max_value = 100
-        self._attr_device_info = {"identifiers": {(DOMAIN, entry_id)}, "name": device_name}
+        self.entity_id = f"number.{slugify(device_name)}_brightness"
+        self._attr_device_info = device_info(device_name, entry_id)
 
-    def set_native_value(self, value):
-        headers = {"X-Api-Key": self._pw} if self._pw else {}
-        try:
-            requests.post(self._url, json={"value": int(value)}, headers=headers, timeout=5)
-        except Exception:
-            pass
+    @property
+    def native_value(self) -> float | None:
+        """Return the brightness percentage from the latest status."""
+        value = self.coordinator.section("screen").get("brightness")
+        if isinstance(value, (int, float)):
+            return float(value)
+        return None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """POST the brightness percentage."""
+        await self.coordinator.async_send_command(
+            "brightness", json_body={"value": int(value)}
+        )
